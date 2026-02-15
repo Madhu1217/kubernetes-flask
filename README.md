@@ -1,61 +1,51 @@
-## Flask + Node.js Docker Project
+## Kubernetes Deployment using Minikube
+Deploy Flask Backend and Express Frontend in Kubernetes (Minikube)
 
-### Run Locally
+## 1. Introduction
+This project demonstrates deployment of a Flask backend and Express frontend application into a local Kubernetes cluster using Minikube. The frontend communicates with the backend service inside the cluster.
 
-```bash
-docker-compose up --build
-```
+## 2. Prerequisites
+- Docker installed
+- Minikube installed
+- kubectl installed
+- Git installed
 
-## 1. Project Overview
+![Versions](./images/image.png)
 
-This project demonstrates deploying a Flask backend API and an Express frontend application on Amazon Web Services using three different architectures:
+## 3. Steps to Deploy in Minikube
+Step 1: Start Minikube
+minikube start
 
-- Single EC2 Instance Deployment
-- Separate EC2 Instances Deployment
-- Dockerized Deployment using Amazon ECR, ECS (Fargate), and VPC.
+![minikubestart](./images/image-1.png)
 
-## 2. Single EC2 Deployment
+Step 2: Configure Docker Environment
+eval $(minikube docker-env)
 
-Both Flask and Express applications are deployed on a single EC2 instance. Nginx is configured as a reverse proxy to route traffic.
+Step 3: Build Docker Images
+docker build -t flask-app ./flask-backend
+docker build -t express-app ./express-frontend
 
-![one_EC2](./images/image.png)
+![backendDocker](./images/image-2.png)
+![backendDocker](./images/image-3.png)
 
-![BackEnd](./images/image-1.png)
+![Frontend Docker](./images/image-4.png)
+![FrontEndDocker](./images/image-5.png)
 
-![FrontEnd](image-2.png)
+Step 4: Apply Kubernetes Configurations
+kubectl apply -f k8s/backend-deployment.yaml
+kubectl apply -f k8s/frontend-deployment.yaml
 
-![Nginx_Configure](image-3.png)
+![deploymentflask](./images/image-6.png)
+![deploymentback](./images/image-7.png)
 
-![Nginx_FrontEnd](image-4.png)
+Step 5: Verify Deployments
+kubectl get pods
+kubectl get services
 
-![Nginx_backEnd](image-5.png)
+![ApplyKubernetes](./images/image-9.png)
+![serviceCheck](./images/image-10.png)
 
-## 3. Separate EC2 Deployment
+Step 6: Access Application
+minikube service frontend-service
 
-Frontend and backend applications are deployed on separate EC2 instances. The frontend communicates with the backend using the backend’s public IP.
-
-![Two_EC2](image-6.png)
-
-![backEnd](image-7.png)
-
-![FrontEnd](image-8.png)
-
-![Terminal](image-9.png)
-
-## 4. Docker + ECR + ECS + VPC Deployment
-
-Both applications are containerized using Docker. Docker images are pushed to Amazon ECR and deployed using ECS Fargate inside a VPC. An Application Load Balancer (ALB) exposes the application publicly.
-
-![ECR](image-10.png)
-
-![DockerImagePush](image-11.png)
-
-![FrontEndECR](image-12.png)
-
-![BackEndECR](image-13.png)
-
-![ECSCluster](image-14.png)
-
-![ClusterServices](image-15.png)
-
-![ECS](image-16.png)
+![alt text](./images/image-11.png)
